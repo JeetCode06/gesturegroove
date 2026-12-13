@@ -8,11 +8,17 @@
   </head>
   <body>
     <h1>GestureGroove</h1>
+    <a id="login" href="http://127.0.0.1:8000/login" hidden>Log in with Spotify</a>
+    <div id="track" class="track" hidden>
+      <img id="cover" alt="" />
+      <div><b id="title"></b><br /><span id="artist"></span></div>
+    </div>
     <div class="stage">
       <video id="video" playsinline muted></video>
       <canvas id="canvas"></canvas>
     </div>
     <p id="gesture" class="gesture">none</p>
+    <p id="action"></p>
     <p id="raw"></p>
     <p id="status">Loading model...</p>
     <p>Record: 1 open palm · 2 thumbs up · 3 two fingers · 4 pinch · 5 none. Press the same key to stop and save, Esc to discard.</p>

@@ -3,3 +3,7 @@ body { margin: 2rem; font-family: system-ui, sans-serif; background: #111; color
 video, canvas { display: block; width: 100%; transform: scaleX(-1); }
 canvas { position: absolute; inset: 0; height: 100%; }
 .gesture { margin: 0.5rem 0; font-size: 2.5rem; font-weight: 700; }
+.track { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.track img { width: 64px; height: 64px; border-radius: 6px; }
+.track[hidden] { display: none; }
+#login { color: #1db954; }
