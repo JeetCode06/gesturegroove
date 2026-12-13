@@ -23,13 +23,13 @@ export async function refreshStatus() {
 }
 
 export async function control(action) {
-  const res = await fetch("/api/control", {
+  const res = await fetch("/control", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail);
-  showTrack(data.track);
+  showTrack(data.current_track);
   return data;
 }

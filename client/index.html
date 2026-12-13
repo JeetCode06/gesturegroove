@@ -15,42 +15,32 @@
       <div class="topbar-actions">
         <a id="login" class="button primary" href="http://127.0.0.1:8000/login" hidden>Connect Spotify</a>
         <span id="connected" class="badge" hidden>● Spotify connected</span>
-        <button id="popout" class="button">Mini player</button>
       </div>
     </header>
 
     <main class="layout">
       <section class="card">
-        <div id="home">
-          <div id="live" class="live">
-            <div class="stage">
-              <video id="video" playsinline muted></video>
-              <canvas id="canvas"></canvas>
+        <div class="live">
+          <img id="feed" class="feed" alt="Camera feed with hand landmarks" />
+          <div class="info">
+            <div id="track" class="track" hidden>
+              <img id="cover" alt="" />
+              <div class="track-text"><b id="title"></b><span id="artist" class="muted"></span></div>
             </div>
-            <div class="info">
-              <div id="track" class="track" hidden>
-                <img id="cover" alt="" />
-                <div class="track-text"><b id="title"></b><span id="artist" class="muted"></span></div>
-              </div>
-              <div class="row">
-                <span id="gesture" class="pill">No gesture</span>
-                <span id="action" class="muted"></span>
-              </div>
-              <div class="controls">
-                <button data-action="previous" title="Previous">⏮</button>
-                <button data-action="play_pause" title="Play or pause">⏯</button>
-                <button data-action="next" title="Next">⏭</button>
-                <button data-action="mute" title="Mute or unmute">🔇</button>
-                <button data-action="like" title="Like">👍</button>
-              </div>
+            <div class="row">
+              <span id="gesture" class="pill">No gesture</span>
+              <span id="action" class="muted"></span>
+            </div>
+            <div class="controls">
+              <button data-action="previous" title="Previous">⏮</button>
+              <button data-action="play_pause" title="Play or pause">⏯</button>
+              <button data-action="next" title="Next">⏭</button>
+              <button data-action="mute" title="Mute or unmute">🔇</button>
+              <button data-action="like" title="Like">👍</button>
             </div>
           </div>
         </div>
-        <div id="away" class="away" hidden>
-          <p>Running in the mini player.</p>
-          <button id="restore" class="button">Bring it back</button>
-        </div>
-        <p class="debug muted"><span id="status">Loading hand model...</span> <span id="raw"></span></p>
+        <p class="debug muted"><span id="status">Starting camera...</span> <span id="raw"></span></p>
       </section>
 
       <aside class="side">
@@ -63,7 +53,7 @@
             <li data-gesture="pinch"><span class="emoji">👌</span><div><b>Pinch</b> → mute / unmute<br /><span class="muted small">Thumb tip on index tip, other fingers relaxed</span></div></li>
             <li><span class="emoji">👋</span><div><b>Swipe left</b> → previous<br /><span class="muted small">Open hand, quick level sweep to your left from the elbow</span></div></li>
           </ul>
-          <p class="muted small">Hold a gesture still for about a second. Relax your hand before repeating it.</p>
+          <p class="muted small">Hold a gesture still for about a second. Relax your hand before repeating it. Gestures keep working when this tab is hidden or the browser is closed.</p>
         </section>
         <section class="card">
           <details>

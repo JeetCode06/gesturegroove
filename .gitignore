@@ -4,3 +4,6 @@ __pycache__/
 .cache
 node_modules/
 dist/
+ml/hand_landmarker.task
+*.part
+.pytest_cache/
