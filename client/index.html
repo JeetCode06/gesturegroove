@@ -7,22 +7,73 @@
     <title>GestureGroove</title>
   </head>
   <body>
-    <h1>GestureGroove</h1>
-    <a id="login" href="http://127.0.0.1:8000/login" hidden>Log in with Spotify</a>
-    <div id="track" class="track" hidden>
-      <img id="cover" alt="" />
-      <div><b id="title"></b><br /><span id="artist"></span></div>
-    </div>
-    <div class="stage">
-      <video id="video" playsinline muted></video>
-      <canvas id="canvas"></canvas>
-    </div>
-    <p id="gesture" class="gesture">none</p>
-    <p id="action"></p>
-    <p id="raw"></p>
-    <p id="status">Loading model...</p>
-    <p>Record: 1 open palm · 2 thumbs up · 3 two fingers · 4 pinch · 5 none. Press the same key to stop and save, Esc to discard.</p>
-    <p id="counts"></p>
+    <header class="topbar">
+      <div>
+        <h1>GestureGroove</h1>
+        <p class="muted">Control Spotify with hand gestures</p>
+      </div>
+      <div class="topbar-actions">
+        <a id="login" class="button primary" href="http://127.0.0.1:8000/login" hidden>Connect Spotify</a>
+        <span id="connected" class="badge" hidden>● Spotify connected</span>
+        <button id="popout" class="button">Mini player</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <div id="home">
+          <div id="live" class="live">
+            <div class="stage">
+              <video id="video" playsinline muted></video>
+              <canvas id="canvas"></canvas>
+            </div>
+            <div class="info">
+              <div id="track" class="track" hidden>
+                <img id="cover" alt="" />
+                <div class="track-text"><b id="title"></b><span id="artist" class="muted"></span></div>
+              </div>
+              <div class="row">
+                <span id="gesture" class="pill">No gesture</span>
+                <span id="action" class="muted"></span>
+              </div>
+              <div class="controls">
+                <button data-action="previous" title="Previous">⏮</button>
+                <button data-action="play_pause" title="Play or pause">⏯</button>
+                <button data-action="next" title="Next">⏭</button>
+                <button data-action="mute" title="Mute or unmute">🔇</button>
+                <button data-action="like" title="Like">👍</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="away" class="away" hidden>
+          <p>Running in the mini player.</p>
+          <button id="restore" class="button">Bring it back</button>
+        </div>
+        <p class="debug muted"><span id="status">Loading hand model...</span> <span id="raw"></span></p>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <h2>Gestures</h2>
+          <ul class="guide">
+            <li data-gesture="open_palm"><span class="emoji">✋</span><div><b>Open palm</b> → play / pause<br /><span class="muted small">Fingers spread, palm facing the camera</span></div></li>
+            <li data-gesture="two_fingers"><span class="emoji">✌️</span><div><b>Two fingers</b> → next<br /><span class="muted small">Index and middle up in a V</span></div></li>
+            <li data-gesture="thumbs_up"><span class="emoji">👍</span><div><b>Thumbs up</b> → like<br /><span class="muted small">Fist with the thumb pointing up</span></div></li>
+            <li data-gesture="pinch"><span class="emoji">👌</span><div><b>Pinch</b> → mute / unmute<br /><span class="muted small">Thumb tip on index tip, other fingers relaxed</span></div></li>
+            <li><span class="emoji">👋</span><div><b>Swipe left</b> → previous<br /><span class="muted small">Open hand, quick level sweep to your left from the elbow</span></div></li>
+          </ul>
+          <p class="muted small">Hold a gesture still for about a second. Relax your hand before repeating it.</p>
+        </section>
+        <section class="card">
+          <details>
+            <summary>Record training data</summary>
+            <p class="muted small">Press 1 open palm · 2 thumbs up · 3 two fingers · 4 pinch · 5 none to start. Press the same key to save, Esc to discard.</p>
+            <p id="counts" class="small"></p>
+          </details>
+        </section>
+      </aside>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

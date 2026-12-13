@@ -30,10 +30,10 @@ for label in labels:
 X_train, y_train, X_test, y_test = X[~test], y[~test], X[test], y[test]
 
 models = {
-    "Random forest": RandomForestClassifier(n_estimators=200, random_state=42),
-    "SVM": CalibratedClassifierCV(SVC(), ensemble=False),
-    "SVM + scaler": make_pipeline(StandardScaler(), CalibratedClassifierCV(SVC(), ensemble=False)),
-    "MLP + scaler": make_pipeline(StandardScaler(), MLPClassifier((64, 32), max_iter=2000, random_state=42)),
+    "Random forest": RandomForestClassifier(n_estimators=200, min_samples_leaf=1, max_features="sqrt", random_state=42),
+    "SVM": CalibratedClassifierCV(SVC(C=1.0, kernel="rbf", gamma="scale"), ensemble=False),
+    "SVM + scaler": make_pipeline(StandardScaler(), CalibratedClassifierCV(SVC(C=1.0, kernel="rbf", gamma="scale"), ensemble=False), memory=None),
+    "MLP + scaler": make_pipeline(StandardScaler(), MLPClassifier((64, 32), max_iter=2000, random_state=42), memory=None),
 }
 
 print("\n5-fold cross-validation on the training part:")

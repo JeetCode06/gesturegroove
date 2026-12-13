@@ -8,7 +8,7 @@ import joblib
 import spotipy
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from spotipy.exceptions import SpotifyException
 from spotipy.oauth2 import SpotifyOAuth
@@ -47,6 +47,11 @@ model = joblib.load(ML / "model.joblib")
 app = FastAPI()
 
 
+@app.exception_handler(SpotifyException)
+async def spotify_error(request, exc: SpotifyException):
+    return JSONResponse({"detail": f"Spotify: {exc.msg}"}, status_code=502)
+
+
 def logged_in():
     return auth.validate_token(auth.cache_handler.get_cached_token()) is not None
 
@@ -69,7 +74,7 @@ def login():
     return RedirectResponse(auth.get_authorize_url())
 
 
-@app.get("/callback")
+@app.get("/callback", responses={400: {"description": "Spotify login failed or was cancelled"}})
 def callback(code: str | None = None, state: str | None = None):
     if not code or state != auth.state:
         raise HTTPException(400, "Spotify login failed or was cancelled")
@@ -84,7 +89,14 @@ def status():
     return {"logged_in": True, "track": track_info(sp.current_playback())}
 
 
-@app.post("/api/control")
+@app.post(
+    "/api/control",
+    responses={
+        401: {"description": "Not logged in to Spotify"},
+        409: {"description": "No active device, no volume control, or nothing playing"},
+        502: {"description": "Spotify API error"},
+    },
+)
 def control(body: Control):
     global saved_volume
     if not logged_in():
@@ -92,33 +104,35 @@ def control(body: Control):
     playback = sp.current_playback()
     if not playback:
         raise HTTPException(409, "No active device: start playing something in Spotify first")
-    try:
-        match body.action:
-            case "play_pause":
-                if playback["is_playing"]:
-                    sp.pause_playback()
-                else:
-                    sp.start_playback()
-            case "next":
-                sp.next_track()
-            case "previous":
+    note = None
+    match body.action:
+        case "play_pause":
+            if playback["is_playing"]:
+                sp.pause_playback()
+            else:
+                sp.start_playback()
+        case "next":
+            sp.next_track()
+        case "previous":
+            try:
                 sp.previous_track()
-            case "mute":
-                device = playback["device"]
-                if not device["supports_volume"]:
-                    raise HTTPException(409, f"{device['name']} doesn't allow volume control")
-                if device["volume_percent"] > 0:
-                    saved_volume = device["volume_percent"]
-                    sp.volume(0)
-                else:
-                    sp.volume(saved_volume)
-            case "like":
-                if not playback.get("item"):
-                    raise HTTPException(409, "Nothing is playing")
-                sp.current_user_saved_tracks_add([playback["item"]["uri"]])
-    except SpotifyException as e:
-        raise HTTPException(502, f"Spotify: {e.msg}")
-    return {"action": body.action, "track": track_info(sp.current_playback())}
+            except SpotifyException:
+                sp.seek_track(0)
+                note = "Spotify won't go back from here, so the song restarted"
+        case "mute":
+            device = playback["device"]
+            if not device["supports_volume"]:
+                raise HTTPException(409, f"{device['name']} doesn't allow volume control")
+            if device["volume_percent"] > 0:
+                saved_volume = device["volume_percent"]
+                sp.volume(0)
+            else:
+                sp.volume(saved_volume)
+        case "like":
+            if not playback.get("item"):
+                raise HTTPException(409, "Nothing is playing")
+            sp.current_user_saved_tracks_add([playback["item"]["uri"]])
+    return {"action": body.action, "track": track_info(sp.current_playback()), "note": note}
 
 
 @app.post("/api/predict")

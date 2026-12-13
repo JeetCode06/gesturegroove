@@ -1,4 +1,5 @@
 const loginLink = document.getElementById("login");
+const connected = document.getElementById("connected");
 const trackBox = document.getElementById("track");
 const cover = document.getElementById("cover");
 const title = document.getElementById("title");
@@ -14,8 +15,10 @@ function showTrack(track) {
 
 export async function refreshStatus() {
   const res = await fetch("/api/status");
+  if (!res.ok) return;
   const { logged_in, track } = await res.json();
   loginLink.hidden = logged_in;
+  connected.hidden = !logged_in;
   showTrack(track);
 }
 
@@ -28,4 +31,5 @@ export async function control(action) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail);
   showTrack(data.track);
+  return data;
 }

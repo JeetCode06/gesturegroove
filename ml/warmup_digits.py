@@ -15,9 +15,9 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 models = {
-    "Random forest": RandomForestClassifier(n_estimators=200, random_state=42),
-    "SVM": make_pipeline(StandardScaler(), SVC()),
-    "MLP": make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), max_iter=1000, random_state=42)),
+    "Random forest": RandomForestClassifier(n_estimators=200, min_samples_leaf=1, max_features="sqrt", random_state=42),
+    "SVM": make_pipeline(StandardScaler(), SVC(C=1.0, kernel="rbf", gamma="scale"), memory=None),
+    "MLP": make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), max_iter=1000, random_state=42), memory=None),
 }
 
 for name, model in models.items():
