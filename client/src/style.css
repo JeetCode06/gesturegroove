@@ -1,0 +1,4 @@
+body { margin: 2rem; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+.stage { position: relative; width: 640px; max-width: 100%; }
+video, canvas { display: block; width: 100%; transform: scaleX(-1); }
+canvas { position: absolute; inset: 0; height: 100%; }

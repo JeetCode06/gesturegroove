@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GestureGroove</title>
+  </head>
+  <body>
+    <h1>GestureGroove</h1>
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+    </div>
+    <p id="status">Loading model...</p>
+    <p>Record: 1 open palm · 2 thumbs up · 3 two fingers · 4 pinch · 5 none. Press the same key to stop and save, Esc to discard.</p>
+    <p id="counts"></p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
