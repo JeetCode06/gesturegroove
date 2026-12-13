@@ -1,4 +1,5 @@
 import csv
+import joblib
 from collections import Counter
 from pathlib import Path
 from typing import Annotated, Literal
@@ -6,7 +7,8 @@ from typing import Annotated, Literal
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-DATA = Path(__file__).resolve().parent.parent / "ml" / "data" / "landmarks.csv"
+ML = Path(__file__).resolve().parent.parent / "ml"
+DATA = ML / "data" / "landmarks.csv"
 HEADER = ["label"] + [f"{axis}{i}" for i in range(21) for axis in "xy"]
 
 Label = Literal["open_palm", "thumbs_up", "two_fingers", "pinch", "none"]
@@ -18,7 +20,19 @@ class Samples(BaseModel):
     rows: Annotated[list[Row], Field(min_length=1, max_length=2000)]
 
 
+class Landmarks(BaseModel):
+    landmarks: Row
+
+
+model = joblib.load(ML / "model.joblib")
 app = FastAPI()
+
+
+@app.post("/api/predict")
+def predict(body: Landmarks):
+    probs = model.predict_proba([body.landmarks])[0]
+    best = probs.argmax()
+    return {"gesture": str(model.classes_[best]), "confidence": round(float(probs[best]), 3)}
 
 
 @app.get("/api/samples")

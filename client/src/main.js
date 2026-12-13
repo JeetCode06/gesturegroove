@@ -7,11 +7,16 @@ const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/h
 const KEYS = { 1: "open_palm", 2: "thumbs_up", 3: "two_fingers", 4: "pinch", 5: "none" };
 const WARMUP_MS = 2000;
 const TRIM = 10;
+const WINDOW = 10;
+const MIN_CONFIDENCE = 0.8;
+const MIN_VOTES = 6;
 
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
 const statusText = document.getElementById("status");
 const countsText = document.getElementById("counts");
+const gestureText = document.getElementById("gesture");
+const rawText = document.getElementById("raw");
 const ctx = canvas.getContext("2d");
 const draw = new DrawingUtils(ctx);
 
@@ -19,6 +24,8 @@ let recording = null;
 let rows = [];
 let recordFrom = 0;
 let frame = 0;
+const recent = [];
+let busy = false;
 
 const vision = await FilesetResolver.forVisionTasks(WASM);
 const landmarker = await HandLandmarker.createFromOptions(vision, {
@@ -46,6 +53,34 @@ async function save(label, data) {
   });
   if (!res.ok) throw new Error(`Save failed: ${res.status}`);
   await showCounts();
+}
+
+function vote(label) {
+  recent.push(label);
+  if (recent.length > WINDOW) recent.shift();
+  const counts = {};
+  for (const g of recent) counts[g] = (counts[g] ?? 0) + 1;
+  const [top, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  gestureText.textContent = votes >= MIN_VOTES ? top : "none";
+}
+
+async function predict(features) {
+  busy = true;
+  try {
+    const res = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ landmarks: features }),
+    });
+    if (!res.ok) throw new Error(`Predict failed: ${res.status}`);
+    const { gesture, confidence } = await res.json();
+    rawText.textContent = `raw: ${gesture} ${confidence.toFixed(2)}`;
+    vote(confidence >= MIN_CONFIDENCE ? gesture : "none");
+  } catch {
+    rawText.textContent = "Prediction server offline";
+  } finally {
+    busy = false;
+  }
 }
 
 addEventListener("keydown", (e) => {
@@ -77,9 +112,14 @@ function loop() {
       const hand = result.handedness[0][0].categoryName;
       draw.drawConnectors(points, HandLandmarker.HAND_CONNECTIONS, { color: "#22c55e", lineWidth: 3 });
       draw.drawLandmarks(points, { color: "#ef4444", radius: 3 });
-      if (recording && performance.now() >= recordFrom && frame % 3 === 0) rows.push(normalize(points, hand, canvas.width, canvas.height));
+      if (frame % 3 === 0) {
+        const features = normalize(points, hand, canvas.width, canvas.height);
+        if (recording && performance.now() >= recordFrom) rows.push(features);
+        if (!busy) predict(features);
+      }
       statusText.textContent = `${hand} hand`;
     } else {
+      if (frame % 3 === 0) vote("none");
       statusText.textContent = "No hand";
     }
     if (recording) {
