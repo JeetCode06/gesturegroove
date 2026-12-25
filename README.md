@@ -1,5 +1,7 @@
 # GestureGroove
 
+[![tests](https://github.com/JeetCode06/gesturegroove/actions/workflows/test.yml/badge.svg)](https://github.com/JeetCode06/gesturegroove/actions/workflows/test.yml)
+
 Control Spotify with hand gestures through your webcam. MediaPipe finds your hand, a classifier trained on my own dataset recognises the gesture, and the backend turns it into a Spotify command. Everything runs in a background process, so gestures keep working while the browser tab is hidden or closed.
 
 | Gesture | How to make it | Action |
